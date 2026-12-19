@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Timepass</title>
+<meta name="claude:search" content="Timepass is a free block puzzle game, similar to Block Blast. Drag three shapes onto an 8x8 board and fill whole rows or columns to clear them and score points. Classic mode with best score, Adventure mode with levels where you collect gems, sound and vibration settings, and two skins (blue gems and stone).">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1d46b0"><link rel="icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#2f6fe0;--bg2:#1d46b0;--panel:#14245f;--cell:#1d2c6b;--txt:#fff;--a:#f5a623;--b:#1fc29a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#25428a;--bg2:#101b4b;--panel:#0c1438;--cell:#16205a}}
+:root[data-theme="dark"]{--bg:#25428a;--bg2:#101b4b;--panel:#0c1438;--cell:#16205a}
+body[data-skin="1"]{--bg:#80704f;--bg2:#4f4330;--panel:#3b3123;--cell:#30271b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--bg),var(--bg2));color:var(--txt);font-family:"Trebuchet MS",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+[hidden]{display:none!important}
+.scr{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;align-items:center;padding:0 14px;box-sizing:border-box}
+button{font:inherit;color:#fff;border:0;border-radius:16px;cursor:pointer}
+.big{width:min(78vw,320px);padding:18px;font-size:26px;font-weight:800;margin:10px 0;box-shadow:0 5px 0 rgba(0,0,0,.28)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.big:disabled{opacity:.55}
+h1{font-size:58px;margin:12vh 0 4px;letter-spacing:1px;text-shadow:0 4px 0 rgba(0,0,0,.3)}
+.sub{opacity:.8;margin:0 0 6vh}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center;height:56px}
+.ic{background:none;font-size:30px;padding:6px 12px}
+#bestw{font-size:20px;font-weight:700}
+#score{font-size:64px;font-weight:800;line-height:1;margin:6px 0 14px}
+#board{width:min(94vw,440px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);background:var(--panel);border-radius:12px;overflow:hidden;box-shadow:0 0 0 5px var(--panel)}
+.c{background:var(--cell);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.b{background:var(--k);box-shadow:inset 0 0 0 3px rgba(255,255,255,.28),inset 0 -5px 0 rgba(0,0,0,.18)}
+.c.g{background:rgba(255,255,255,.3)}
+#tray{width:100%;display:flex;justify-content:space-around;align-items:center;margin-top:auto;margin-bottom:6vh;min-height:130px}
+.slot{width:30%;height:130px;display:flex;align-items:center;justify-content:center;touch-action:none}
+.pc{display:grid}
+.fl{position:fixed;z-index:9;pointer-events:none;filter:drop-shadow(0 8px 6px rgba(0,0,0,.35))}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:20}
+.box{background:var(--bg2);border-radius:22px;padding:22px;width:min(84vw,340px);text-align:center;box-shadow:0 0 0 4px rgba(255,255,255,.18)}
+.box h2{margin:0 0 14px;font-size:30px}
+.row{display:flex;gap:8px;margin:8px 0}
+.row button{flex:1;padding:12px 4px;font-size:16px;background:rgba(255,255,255,.16)}
+.on{background:var(--b)!important}
+.box .big{width:100%;font-size:20px;padding:13px;margin:8px 0}
+.gm{position:relative}
+.gm::after{content:attr(data-s);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:min(7vw,30px);text-shadow:0 0 3px #fff,0 0 3px #fff}
+#goals{display:flex;gap:40px;margin:6px 0 14px;font-size:34px;font-weight:800}
+#goals span{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+#goals i{font-style:normal;font-size:40px}
+.tr{font-size:90px;margin:7vh 0 6px}
+</style>
+</head>
+<body>
+<div class="scr" id="home">
+  <h1>Timepass</h1>
+  <p class="sub">Blocks rakho, lines saaf karo</p>
+  <p id="hbest" style="font-size:20px;margin:0 0 4vh"></p>
+  <button class="big" style="background:var(--b)" id="bClassic">Classic</button>
+  <button class="big" style="background:var(--a)" id="bAdv">Adventure</button>
+</div>
+
+<div class="scr" id="adv" hidden>
+  <div class="top"><button class="ic" id="aBack" aria-label="Home">&#8592;</button><div style="font-size:26px;font-weight:800">Adventure</div><span style="width:54px"></span></div>
+  <div class="tr">&#127942;</div>
+  <p class="sub" style="margin:0 0 5vh;text-align:center">Gems todo aur level jeeto</p>
+  <button class="big" style="background:#2fc01a" id="bLvl">Level 1</button>
+</div>
+
+<div class="scr" id="game" hidden>
+  <div class="top">
+    <button class="ic" id="bBack" aria-label="Home">&#8592;</button>
+    <div id="bestw">&#128081; <span id="best">0</span></div>
+    <button class="ic" id="bSet" aria-label="Settings">&#9881;</button>
+  </div>
+  <div id="score">0</div><div id="goals" hidden></div>
+  <div id="board"></div>
+  <div id="tray"></div>
+</div>
+
+<div class="ov" id="set" hidden><div class="box">
+  <h2>Settings</h2>
+  <div class="row"><button id="tSnd">Sound</button><button id="tVib">Vibration</button></div>
+  <div class="row"><button id="tBgm">Music</button><button id="tSkin">Skin</button></div>
+  <button class="big" style="background:var(--b)" id="bRep">Replay</button>
+  <button class="big" style="background:var(--a)" id="bHome">Home</button>
+  <button class="big" style="background:rgba(255,255,255,.2)" id="bClose">Close</button>
+</div></div>
+
+<div class="ov" id="over" hidden><div class="box">
+  <h2 id="ot">Game over</h2>
+  <p id="sp" style="font-size:20px;margin:0 0 6px">Score: <b id="fs">0</b></p>
+  <p id="bp" style="font-size:18px;margin:0 0 10px">Best: <b id="fb">0</b></p>
+  <button class="big" style="background:var(--b)" id="bAgain">Play again</button>
+  <button class="big" style="background:rgba(255,255,255,.2)" id="bOH">Home</button>
+</div></div>
+
+<script>
+(function(){
+const N=8,$=s=>document.querySelector(s);
+const SH=[[[1]],[[1,1]],[[1,1,1]],[[1,1,1,1]],[[1,1,1,1,1]],[[1],[1]],[[1],[1],[1]],[[1],[1],[1],[1]],[[1,1],[1,1]],[[1,1,1],[1,1,1],[1,1,1]],[[1,0],[1,1]],[[0,1],[1,1]],[[1,1],[1,0]],[[1,1],[0,1]],[[1,0,0],[1,0,0],[1,1,1]],[[0,0,1],[0,0,1],[1,1,1]],[[1,1,1],[1,0,0],[1,0,0]],[[1,1,1],[0,1,0]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]]];
+const PAL=[["#e53935","#fb8c00","#fdd835","#43a047","#1e88e5","#8e24aa"],["#d9a066","#c98a4b","#ecd2ad","#b87333","#f2e0c3","#a0693a"]];
+let S={snd:1,vib:1,skin:0,bgm:0},best=0,maxLv=1,mode="c",lvl=1,gem,need=[0,0],got=[0,0],won=false;
+try{Object.assign(S,JSON.parse(localStorage.getItem("tp_s")||"{}"));best=+localStorage.getItem("tp_best")||0;maxLv=+localStorage.getItem("tp_lv")||1}catch(e){}
+const save=()=>{try{localStorage.setItem("tp_s",JSON.stringify(S));localStorage.setItem("tp_best",best);localStorage.setItem("tp_lv",maxLv)}catch(e){}};
+let ac;
+function beep(f,d){if(!S.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(d||.08))}catch(e){}}
+const vib=n=>{if(S.vib&&navigator.vibrate)navigator.vibrate(n)};
+let bgT=null;
+function bgm(){clearInterval(bgT);bgT=null;if(!S.bgm)return;const sc=[262,294,330,392,440,523,440,392,330,294];let i=0;bgT=setInterval(()=>{if(!S.bgm||document.hidden)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type="sine";o.frequency.value=sc[i++%sc.length]*(Math.random()<.2?2:1);g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g);g.connect(ac.destination);o.start();o.stop(t+.6)}catch(e){}},450)}
+let grid,hand,score,over,drag=null;
+function rnd(){return{m:SH[Math.random()*SH.length|0],c:Math.random()*6|0}}
+function newGame(){grid=Array.from({length:N},()=>Array(N).fill(-1));gem=Array.from({length:N},()=>Array(N).fill(-1));score=0;over=false;won=false;hand=[rnd(),rnd(),rnd()];$("#over").hidden=true;if(mode==="a")setup();$("#score").hidden=mode==="a";$("#goals").hidden=mode!=="a";$("#bestw").style.visibility=mode==="a"?"hidden":"visible";draw()}
+function setup(){const t=Math.min(2+(lvl>>1),8);need=[t,t];got=[0,0];const cells=Math.min(t*2+6+lvl,34),rc=Array(N).fill(0),cc=Array(N).fill(0);let k=0,tries=0;while(k<cells&&tries++<800){const r=Math.random()*N|0,c=Math.random()*N|0;if(grid[r][c]>=0||rc[r]>5||cc[c]>5)continue;grid[r][c]=Math.random()*6|0;rc[r]++;cc[c]++;k++}const cl=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(grid[r][c]>=0)cl.push([r,c]);cl.sort(()=>Math.random()-.5);for(let i=0;i<t*2&&i<cl.length;i++)gem[cl[i][0]][cl[i][1]]=i%2}
+function fin(w){const a=mode==="a";won=w;$("#ot").textContent=w?"Level complete!":"Game over";$("#sp").hidden=a;$("#bp").hidden=a;$("#bAgain").textContent=w?"Next level":(a?"Try again":"Play again");$("#fs").textContent=score;$("#fb").textContent=best;$("#over").hidden=false;if(w)beep(880,.3);else beep(160,.4);vib(w?[40,30,40,30,80]:120)}
+function fits(m,r,c){for(let i=0;i<m.length;i++)for(let j=0;j<m[0].length;j++)if(m[i][j]){const y=r+i,x=c+j;if(y<0||x<0||y>=N||x>=N||grid[y][x]>=0)return false}return true}
+function canMove(){for(const p of hand){if(!p)continue;for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(fits(p.m,r,c))return true}return false}
+function mk(p,cs){const g=document.createElement("div");g.className="pc";g.style.gridTemplateColumns="repeat("+p.m[0].length+","+cs+"px)";g.style.gridAutoRows=cs+"px";p.m.forEach(row=>row.forEach(v=>{const d=document.createElement("div");if(v){d.className="b";d.style.setProperty("--k",PAL[S.skin][p.c])}g.appendChild(d)}));return g}
+function draw(){
+  const B=$("#board");B.innerHTML="";
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const d=document.createElement("div"),v=grid[r][c],g=gem[r][c];d.className="c";if(v>=0){d.classList.add("b");d.style.setProperty("--k",g>=0?"#e6c590":PAL[S.skin][v]);if(g>=0){d.classList.add("gm");d.dataset.s=g?"\u25CF":"\u25C6";d.style.color=g?"#ff8a00":"#e8202a"}}B.appendChild(d)}
+  const T=$("#tray");T.innerHTML="";
+  hand.forEach((p,i)=>{const s=document.createElement("div");s.className="slot";if(p){s.appendChild(mk(p,26));s.onpointerdown=e=>start(e,i,s)}T.appendChild(s)});
+  $("#score").textContent=score;$("#best").textContent=best;
+  if(mode==="a")$("#goals").innerHTML=[0,1].map(i=>'<span><i style="color:'+(i?"#ff8a00":"#e8202a")+'">'+(i?"\u25CF":"\u25C6")+"</i>"+Math.max(need[i]-got[i],0)+"</span>").join("");
+}
+function pos(e){const R=$("#board").getBoundingClientRect(),cs=drag.cs,p=drag.p;const w=p.m[0].length*cs,h=p.m.length*cs;const x=e.clientX-w/2,y=e.clientY-h/2-80;return{x:x,y:y,col:Math.round((x-R.left)/cs),row:Math.round((y-R.top)/cs)}}
+function ghost(q){const cs=$("#board").children;for(const el of cs)el.classList.remove("g");if(!q)return;drag.p.m.forEach((row,i)=>row.forEach((v,j)=>{if(v)cs[(q.row+i)*N+q.col+j].classList.add("g")}))}
+function start(e,i,slot){if(over)return;e.preventDefault();const p=hand[i],R=$("#board").getBoundingClientRect(),cs=R.width/N;const el=mk(p,cs);el.classList.add("fl");document.body.appendChild(el);slot.style.opacity=.3;drag={i:i,p:p,el:el,cs:cs,slot:slot};move(e);addEventListener("pointermove",move);addEventListener("pointerup",end);addEventListener("pointercancel",end)}
+function move(e){const q=pos(e);drag.el.style.left=q.x+"px";drag.el.style.top=q.y+"px";ghost(fits(drag.p.m,q.row,q.col)?q:null)}
+function end(e){removeEventListener("pointermove",move);removeEventListener("pointerup",end);removeEventListener("pointercancel",end);const q=pos(e),d=drag;drag=null;d.el.remove();d.slot.style.opacity=1;for(const el of $("#board").children)el.classList.remove("g");if(e.type==="pointerup"&&fits(d.p.m,q.row,q.col))place(d.i,d.p,q.row,q.col)}
+function place(i,p,r,c){
+  let n=0;p.m.forEach((row,a)=>row.forEach((v,b)=>{if(v){grid[r+a][c+b]=p.c;n++}}));score+=n;hand[i]=null;
+  const rows=[],cols=[];for(let k=0;k<N;k++){if(grid[k].every(v=>v>=0))rows.push(k);if(grid.every(rw=>rw[k]>=0))cols.push(k)}
+  const L=rows.length+cols.length;
+  if(L){const cl=(y,x)=>{if(gem[y][x]>=0){got[gem[y][x]]++;gem[y][x]=-1}};rows.forEach(y=>{for(let x=0;x<N;x++)cl(y,x)});cols.forEach(x=>{for(let y=0;y<N;y++)cl(y,x)});rows.forEach(y=>grid[y].fill(-1));cols.forEach(x=>grid.forEach(rw=>rw[x]=-1));score+=L*L*10;beep(520+L*90,.22);vib([30,20,30])}else{beep(320);vib(15)}
+  if(hand.every(h=>!h))hand=[rnd(),rnd(),rnd()];
+  if(mode==="c"&&score>best)best=score;save();draw();
+  if(mode==="a"&&got[0]>=need[0]&&got[1]>=need[1]){over=true;if(lvl>=maxLv){maxLv=lvl+1;save()}setTimeout(()=>fin(true),350);return}
+  if(!canMove()){over=true;setTimeout(()=>fin(false),350)}
+}
+function show(id){$("#home").hidden=id!=="home";$("#game").hidden=id!=="game";$("#adv").hidden=id!=="adv";$("#set").hidden=true;$("#over").hidden=true;if(id==="adv")$("#bLvl").textContent="Level "+lvl;if(id==="home")$("#hbest").innerHTML="&#128081; Best: "+best}
+function ui(){document.body.dataset.skin=S.skin;$("#tSnd").textContent="Sound: "+(S.snd?"ON":"OFF");$("#tSnd").className=S.snd?"on":"";$("#tVib").textContent="Vibration: "+(S.vib?"ON":"OFF");$("#tVib").className=S.vib?"on":"";$("#tSkin").textContent="Skin: "+(S.skin?"Stone":"Blue gems");$("#tBgm").textContent="Music: "+(S.bgm?"ON":"OFF");$("#tBgm").className=S.bgm?"on":""}
+$("#bClassic").onclick=()=>{mode="c";show("game");newGame()};
+$("#bAdv").onclick=()=>{mode="a";lvl=maxLv;show("adv")};
+$("#bLvl").onclick=()=>{show("game");newGame()};
+$("#aBack").onclick=()=>show("home");
+$("#bBack").onclick=$("#bHome").onclick=$("#bOH").onclick=()=>show("home");
+$("#bSet").onclick=()=>{$("#set").hidden=false};
+$("#bClose").onclick=()=>{$("#set").hidden=true};
+$("#bRep").onclick=()=>{$("#set").hidden=true;newGame()};
+$("#bAgain").onclick=()=>{if(mode==="a"&&won)lvl++;newGame()};
+$("#tSnd").onclick=()=>{S.snd^=1;save();ui()};
+$("#tVib").onclick=()=>{S.vib^=1;save();ui();vib(30)};
+$("#tSkin").onclick=()=>{S.skin^=1;save();ui();if(grid)draw()};
+$("#tBgm").onclick=()=>{S.bgm^=1;save();ui();bgm()};
+ui();show("home");bgm();addEventListener("pointerdown",()=>{if(ac&&ac.state==="suspended")ac.resume()});
+})();
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})</script>
+</body>
+</html>
